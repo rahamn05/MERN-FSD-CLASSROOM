@@ -1,11 +1,10 @@
-
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { validateLogin } from '../utils/validators'
 
 const LoginPage = () => {
-  const { login } = useAuth()
+  const { login, sessionMessage, clearSessionMessage } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -15,10 +14,16 @@ const LoginPage = () => {
   })
 
   const [errors, setErrors] = useState({})
-  const [serverError, setServerError] = useState(
-    location.state?.message || ''
-  )
+  const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const notice = location.state?.message || sessionMessage || serverError
+
+  useEffect(() => {
+    if (location.state?.message) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [location.pathname, location.state, navigate])
 
   const handleChange = (e) => {
     setForm({
@@ -32,6 +37,7 @@ const LoginPage = () => {
 
     setErrors({})
     setServerError('')
+    clearSessionMessage?.()
 
     const validationErrors = validateLogin(form)
 
@@ -68,7 +74,11 @@ const LoginPage = () => {
     <div className="container">
       <h1>Login</h1>
 
-      {serverError && <p className="message">{serverError}</p>}
+      {notice && (
+        <p className="message" role="alert">
+          {notice}
+        </p>
+      )}
 
       <form onSubmit={handleSubmit}>
         <label>Email</label>

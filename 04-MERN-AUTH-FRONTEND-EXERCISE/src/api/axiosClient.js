@@ -1,5 +1,6 @@
-
 import axios from 'axios'
+
+const SESSION_EXPIRED_KEY = 'auth:session-expired-message'
 
 const axiosClient = axios.create({
   baseURL: '/api',
@@ -27,6 +28,14 @@ axiosClient.interceptors.response.use(
       !isAuthRequest &&
       !isSilentSessionCheck
     ) {
+      try {
+        sessionStorage.setItem(
+          SESSION_EXPIRED_KEY,
+          'Session expired. Please log in again.'
+        )
+      } catch {
+        // ignore storage errors
+      }
       window.dispatchEvent(new Event('auth:session-expired'))
     }
 

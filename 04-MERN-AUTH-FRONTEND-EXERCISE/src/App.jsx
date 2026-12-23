@@ -1,4 +1,3 @@
-
 import { Navigate, Route, Routes } from 'react-router'
 
 import ProtectedRoute from './components/ProtectedRoute'
@@ -12,10 +11,7 @@ import NotFoundPage from './pages/NotFoundPage'
 const App = () => {
   return (
     <Routes>
-      <Route
-        path="/"
-        element={<Navigate to="/login" replace />}
-      />
+      <Route path="/" element={<Navigate to="/login" replace />} />
 
       <Route element={<PublicOnlyRoute />}>
         <Route path="/register" element={<RegisterPage />} />
@@ -24,6 +20,7 @@ const App = () => {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/profile" element={<DashboardPage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

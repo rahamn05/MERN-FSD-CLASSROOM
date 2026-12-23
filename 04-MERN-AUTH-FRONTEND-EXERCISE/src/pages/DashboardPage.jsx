@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
@@ -31,10 +30,17 @@ const DashboardPage = () => {
       await reloadUser()
       setMessage('Profile refreshed successfully.')
     } catch (error) {
+      if (error.response?.status === 401) {
+        window.dispatchEvent(new Event('auth:session-expired'))
+        return
+      }
+
       if (!error.response) {
         setMessage('Cannot reach the server. Please try again.')
       } else {
-        setMessage(error.response.data?.message || 'Unable to reload profile')
+        setMessage(
+          error.response.data?.message || 'Unable to reload profile'
+        )
       }
     } finally {
       setLoading(false)
